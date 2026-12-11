@@ -10,7 +10,7 @@ export async function GET(request: Request) {
     const pathname = new URL(request.url).searchParams.get('pathname') || '';
     const exists = await prisma.detailPesanan.findFirst({ where:{ filePath:pathname }, select:{ id:true } });
     if (!exists || !pathname) return NextResponse.json({ error:'File pesanan tidak ditemukan.' }, { status:404 });
-    const blob = await get(pathname,{access:'private'});
+    const blob = await get(pathname,{access:'public'});
     if (!blob || blob.statusCode !== 200 || !blob.stream) return NextResponse.json({ error:'File tidak tersedia.' }, { status:404 });
     return new NextResponse(blob.stream,{headers:{'Content-Type':blob.blob.contentType||'application/octet-stream','Content-Disposition':'attachment','X-Content-Type-Options':'nosniff','Cache-Control':'private, no-store'}});
   } catch { return NextResponse.json({ error:'File pesanan tidak dapat diambil.' }, { status:500 }); }
