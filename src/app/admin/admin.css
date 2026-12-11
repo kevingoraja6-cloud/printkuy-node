@@ -1,0 +1,69 @@
+.sales-chart {
+  margin: 22px 0;
+  padding: 20px;
+}
+
+.sales-chart-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.sales-chart-heading h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.sales-chart-heading p,
+.sales-chart-empty {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.sales-chart-heading > strong {
+  color: var(--teal);
+  white-space: nowrap;
+}
+
+.sales-chart-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: 14px;
+  overflow: visible;
+}
+
+.sales-chart-grid {
+  stroke: var(--line);
+  stroke-dasharray: 4 5;
+  stroke-width: 1;
+}
+
+.sales-chart-bar {
+  fill: var(--teal);
+}
+
+.sales-chart-bar.is-empty {
+  fill: #cbd5e1;
+}
+
+.sales-chart-label {
+  fill: var(--muted);
+  font-size: 12px;
+}
+
+@media (max-width: 600px) {
+  .sales-chart {
+    padding: 16px 12px;
+  }
+
+  .sales-chart-heading {
+    flex-direction: column;
+  }
+
+  .sales-chart-label {
+    font-size: 10px;
+  }
+}
