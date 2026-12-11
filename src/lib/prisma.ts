@@ -1,32 +1,34 @@
+import path from 'path';
 import { PrismaClient } from '@prisma/client';
-import { PrismaMariaDb } from '@prisma/adapter-mariadb';
 
 const globalForPrisma = globalThis as unknown as {
   prisma: PrismaClient | undefined;
 };
 
-function createPrismaClient() {
-  const rawUrl = (process.env.DATABASE_URL ?? '').trim().replace(/^["']|["']$/g, '');
-  const url = new URL(rawUrl);
-  const adapter = new PrismaMariaDb({
-    host: url.hostname,
-    port: Number(url.port) || 4000,
-    user: decodeURIComponent(url.username),
-    password: decodeURIComponent(url.password),
-    database: decodeURIComponent(url.pathname.replace(/^\//, '')),
-    ssl: {
-      rejectUnauthorized: true,
-    },
-    connectTimeout: 20000,
-    acquireTimeout: 20000,
-    connectionLimit: 3,
-    minimumIdle: 0,
-  });
+function buildDatabaseUrl() {
+  const raw = (process.env.DATABASE_URL ?? '').trim().replace(/^["']|["']$/g, '');
+  if (!raw) return raw;
 
-  return new PrismaClient({ adapter });
+  const url = new URL(raw);
+  const caPath = path.join(process.cwd(), 'prisma', 'isrgrootx1.pem');
+  url.searchParams.delete('ssl');
+  url.searchParams.delete('sslmode');
+  url.searchParams.set('sslaccept', 'strict');
+  url.searchParams.set('sslcert', caPath);
+  url.searchParams.set('connect_timeout', '5');
+  url.searchParams.set('pool_timeout', '5');
+  return url.toString();
 }
 
-export const prisma = globalForPrisma.prisma ?? createPrismaClient();
+export const prisma =
+  globalForPrisma.prisma ??
+  new PrismaClient({
+    datasources: {
+      db: {
+        url: buildDatabaseUrl(),
+      },
+    },
+  });
 
 if (process.env.NODE_ENV !== 'production') {
   globalForPrisma.prisma = prisma;

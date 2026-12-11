@@ -10,12 +10,10 @@
     "postinstall": "prisma generate"
   },
   "dependencies": {
-    "@prisma/adapter-mariadb": "^6.19.3",
     "@prisma/client": "^6.19.3",
     "@vercel/blob": "^2.6.1",
     "bcryptjs": "^3.0.3",
     "jsonwebtoken": "^9.0.3",
-    "mariadb": "^3.5.5",
     "midtrans-client": "^1.4.3",
     "next": "^15.2.4",
     "react": "^19.0.0",
