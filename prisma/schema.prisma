@@ -1,0 +1,140 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  customer
+  admin
+}
+
+enum PromoType {
+  persen
+  nominal
+}
+
+enum MetodeTerima {
+  Ambil_di_tempat @map("Ambil di tempat")
+  Kirim_ke_alamat @map("Kirim ke alamat")
+}
+
+enum StatusBayar {
+  Menunggu_Pembayaran  @map("Menunggu Pembayaran")
+  Menunggu_Verifikasi  @map("Menunggu Verifikasi")
+  Lunas
+  Ditolak
+}
+
+enum StatusPesanan {
+  Pesanan_diterima        @map("Pesanan diterima")
+  Dibatalkan              @map("Dibatalkan")
+  Sedang_dicetak          @map("Sedang dicetak")
+  Pemeriksaan_kualitas    @map("Pemeriksaan kualitas")
+  Siap_diambil_dikirim    @map("Siap diambil / dikirim")
+  Selesai
+}
+
+model User {
+  id             Int       @id @default(autoincrement()) @map("id_user")
+  namaLengkap    String    @map("nama_lengkap") @db.VarChar(120)
+  email          String    @unique @db.VarChar(120)
+  noWhatsApp     String    @map("no_whatsapp") @db.VarChar(30)
+  password       String    @db.VarChar(255)
+  role           UserRole  @default(customer)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamp(0)
+  pesanan        Pesanan[]
+  ulasan         Ulasan[]
+  @@map("users")
+}
+
+model Layanan {
+  id            Int            @id @default(autoincrement()) @map("id_layanan")
+  namaLayanan   String         @map("nama_layanan") @db.VarChar(120)
+  kategori      String         @db.VarChar(60)
+  deskripsi     String         @db.Text
+  hargaDasar    Int            @map("harga_dasar")
+  satuan        String         @default("halaman") @db.VarChar(30)
+  ikon          String         @default("document") @db.VarChar(40)
+  isUnggulan    Boolean        @default(false) @map("is_unggulan")
+  isAktif       Boolean        @default(true) @map("is_aktif")
+  createdAt     DateTime       @default(now()) @map("created_at") @db.Timestamp(0)
+  detailPesanan DetailPesanan[]
+  @@map("layanan")
+}
+
+model Promo {
+  id          Int       @id @default(autoincrement()) @map("id_promo")
+  kodePromo   String    @unique @map("kode_promo") @db.VarChar(40)
+  deskripsi   String    @db.VarChar(255)
+  tipeDiskon  PromoType @default(persen) @map("tipe_diskon")
+  nilaiDiskon Int       @map("nilai_diskon")
+  minBelanja  Int       @default(0) @map("min_belanja")
+  isAktif     Boolean   @default(true) @map("is_aktif")
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamp(0)
+  @@map("promo")
+}
+
+model Pesanan {
+  id                Int             @id @default(autoincrement()) @map("id_pesanan")
+  idUser            Int?            @map("id_user")
+  kodePesanan       String          @unique @map("kode_pesanan") @db.VarChar(30)
+  namaPenerima      String          @map("nama_penerima") @db.VarChar(120)
+  noWhatsApp        String          @map("no_whatsapp") @db.VarChar(30)
+  metodeTerima      MetodeTerima    @default(Ambil_di_tempat) @map("metode_terima")
+  alamatKirim       String?         @map("alamat_kirim") @db.Text
+  ongkir            Int             @default(0)
+  catatan           String?         @db.Text
+  kodePromo         String?         @map("kode_promo") @db.VarChar(40)
+  diskon            Int             @default(0)
+  subtotal          Int             @default(0)
+  totalBayar        Int             @map("total_bayar")
+  metodeBayar       String          @map("metode_bayar") @db.VarChar(50)
+  snapToken         String?         @map("snap_token") @db.VarChar(255)
+  paymentType       String?         @map("payment_type") @db.VarChar(50)
+  statusBayar       StatusBayar     @default(Menunggu_Pembayaran) @map("status_bayar")
+  statusPembayaran  String          @default("Menunggu Pembayaran") @map("status_pembayaran") @db.VarChar(50)
+  buktiBayar        String?         @map("bukti_bayar") @db.VarChar(255)
+  statusPesanan     StatusPesanan   @default(Pesanan_diterima) @map("status_pesanan")
+  tanggalPesan      DateTime        @default(now()) @map("tanggal_pesan") @db.Timestamp(0)
+  user              User?           @relation(fields: [idUser], references: [id], onDelete: SetNull)
+  detail            DetailPesanan[]
+  ulasan            Ulasan?
+  @@map("pesanan")
+}
+
+model DetailPesanan {
+  id              Int      @id @default(autoincrement()) @map("id_detail")
+  idPesanan       Int      @map("id_pesanan")
+  idLayanan       Int      @map("id_layanan")
+  namaFile        String   @map("nama_file") @db.VarChar(255)
+  filePath        String?  @map("file_path") @db.VarChar(255)
+  ukuranKertas    String   @map("ukuran_kertas") @db.VarChar(20)
+  warnaCetak      String   @map("warna_cetak") @db.VarChar(30)
+  sisiCetak       String   @map("sisi_cetak") @db.VarChar(30)
+  jilid           String   @default("Tanpa Jilid") @db.VarChar(40)
+  jumlahHalaman   Int      @default(1) @map("jumlah_halaman")
+  jumlahRangkap   Int      @default(1) @map("jumlah_rangkap")
+  hargaSatuan     Int      @default(0) @map("harga_satuan")
+  subtotal        Int
+  pesanan         Pesanan  @relation(fields: [idPesanan], references: [id], onDelete: Cascade)
+  layanan         Layanan  @relation(fields: [idLayanan], references: [id], onDelete: Restrict)
+  @@map("detail_pesanan")
+}
+
+model Ulasan {
+  id          Int      @id @default(autoincrement()) @map("id_ulasan")
+  idPesanan   Int      @unique @map("id_pesanan")
+  idUser      Int      @map("id_user")
+  snapToken   String?  @map("snap_token") @db.VarChar(255)
+  paymentType String?  @map("payment_type") @db.VarChar(50)
+  rating      Int
+  komentar    String   @db.VarChar(1000)
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamp(0)
+  pesanan     Pesanan  @relation(fields: [idPesanan], references: [id], onDelete: Cascade)
+  user        User     @relation(fields: [idUser], references: [id], onDelete: Cascade)
+  @@map("ulasan")
+}
