@@ -16,7 +16,6 @@ function createPrismaClient() {
     database: decodeURIComponent(url.pathname.replace(/^\//, '')),
     ssl: {
       rejectUnauthorized: true,
-      servername: url.hostname,
     },
     connectTimeout: 20000,
     acquireTimeout: 20000,
