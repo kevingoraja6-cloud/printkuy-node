@@ -6,12 +6,8 @@ const globalForPrisma = globalThis as unknown as {
 };
 
 function createPrismaClient() {
-  const databaseUrl = process.env.DATABASE_URL?.trim().replace(/^["']|["']$/g, '');
-  if (!databaseUrl) {
-    throw new Error('DATABASE_URL is not configured');
-  }
-
-  const url = new URL(databaseUrl);
+  const rawUrl = (process.env.DATABASE_URL ?? '').trim().replace(/^["']|["']$/g, '');
+  const url = new URL(rawUrl);
   const adapter = new PrismaMariaDb({
     host: url.hostname,
     port: Number(url.port) || 4000,
@@ -19,11 +15,13 @@ function createPrismaClient() {
     password: decodeURIComponent(url.password),
     database: decodeURIComponent(url.pathname.replace(/^\//, '')),
     ssl: {
-      rejectUnauthorized: false,
+      rejectUnauthorized: true,
+      servername: url.hostname,
     },
-    connectTimeout: 15000,
-    acquireTimeout: 15000,
-    connectionLimit: 5,
+    connectTimeout: 20000,
+    acquireTimeout: 20000,
+    connectionLimit: 3,
+    minimumIdle: 0,
   });
 
   return new PrismaClient({ adapter });
