@@ -22,8 +22,20 @@
   font-size: 12px;
 }
 
-.sales-chart-heading > strong {
+.sales-chart-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.sales-chart-actions > strong {
   color: var(--teal);
+  white-space: nowrap;
+}
+
+.sales-chart-export {
   white-space: nowrap;
 }
 
@@ -61,6 +73,10 @@
 
   .sales-chart-heading {
     flex-direction: column;
+  }
+
+  .sales-chart-actions {
+    justify-content: flex-start;
   }
 
   .sales-chart-label {
